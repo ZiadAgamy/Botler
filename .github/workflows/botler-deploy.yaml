@@ -1,0 +1,77 @@
+name: botler deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_origin:
+        description: "Origin Botler is served from, for example https://botler.fluxer.land"
+        required: true
+        type: string
+      media_via_proxy:
+        description: "Keep images on our origin (1) or leave them on Fluxer's CDN (0)"
+        required: false
+        default: "1"
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  FLUXER_CI_BIN: ${{ github.workspace }}/target/debug/fluxer-ci
+  CARGO_PROFILE_DEV_DEBUG: none
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  deploy:
+    name: build and deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Check the Cloudflare token is present
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Set up Rust toolchain (CI helpers)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-unknown-unknown
+
+      - name: Set up ci helper
+        uses: ./.github/actions/ci-helper
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: '"$FLUXER_CI_BIN" ci --step install_dependencies'
+
+      - name: Build client
+        env:
+          BUILD_CHANNEL: stable
+          BUILD_VERSION: '0.1.0'
+          PUBLIC_STATIC_CDN_ENDPOINT: 'https://fluxerstatic.com'
+        run: pnpm --filter fluxer_app build
+
+      - name: Deploy worker
+        working-directory: botler/worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx --yes wrangler@latest deploy \
+            --var PUBLIC_ORIGIN:"${{ inputs.public_origin }}" \
+            --var MEDIA_VIA_PROXY:"${{ inputs.media_via_proxy }}"
