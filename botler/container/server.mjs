@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 
 const PORT = Number(process.env.PORT || 8080);
 const DIST = process.env.DIST_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
-const API_URL = process.env.UPSTREAM_API || 'https://fluxer.com/api';
+const API_URL = process.env.UPSTREAM_API || 'https://web.fluxer.app/api';
 const API_ORIGIN = new URL(API_URL);
 const GATEWAY_HOST = process.env.UPSTREAM_GATEWAY_HOST || 'gateway.fluxer.com';
 const MEDIA_ORIGIN = new URL(process.env.UPSTREAM_MEDIA || 'https://fluxerusercontent.com');
@@ -118,6 +118,11 @@ function serveStatic(req, res, pathname) {
 		return;
 	}
 	if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+		if (path.extname(pathname) !== '') {
+			res.writeHead(404, {'content-type': 'text/plain'});
+			res.end('not found');
+			return;
+		}
 		filePath = path.join(DIST, 'index.html');
 	}
 	const ext = path.extname(filePath).toLowerCase();
