@@ -76,6 +76,7 @@ jobs:
           set -euo pipefail
           work="$(mktemp -d)"
           cp -R fluxer_app/dist/. "$work/"
+          cp privacy.html terms.html help.html "$work/"
           mkdir -p "$work/api"
           cp api/proxy.js "$work/api/proxy.js"
           cp vercel.json "$work/vercel.json"
