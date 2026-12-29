@@ -75,28 +75,10 @@ jobs:
         run: |
           set -euo pipefail
           work="$(mktemp -d)"
-          mkdir -p "$work/public" "$work/api"
-          cp -R fluxer_app/dist/. "$work/public/"
-          cp 'api/[...path].js' "$work/api/[...path].js"
-          printf '%s\n' '{
-            "framework": null,
-            "buildCommand": "",
-            "installCommand": "",
-            "outputDirectory": "public",
-            "rewrites": [
-              {"source": "/media/:path*", "destination": "/api/media/:path*"},
-              {"source": "/.well-known/fluxer", "destination": "/api/.well-known/fluxer"},
-              {"source": "/fx/:path*", "destination": "/api/fx/:path*"},
-              {"source": "/login", "destination": "/auth-index.html"},
-              {"source": "/register", "destination": "/auth-index.html"},
-              {"source": "/forgot", "destination": "/auth-index.html"},
-              {"source": "/reset", "destination": "/auth-index.html"},
-              {"source": "/verify", "destination": "/auth-index.html"},
-              {"source": "/authorize-ip", "destination": "/auth-index.html"},
-              {"source": "/wasntme", "destination": "/auth-index.html"},
-              {"source": "/:path*", "destination": "/index.html"}
-            ]
-          }' > "$work/vercel.json"
+          cp -R fluxer_app/dist/. "$work/"
+          mkdir -p "$work/api"
+          cp api/proxy.js "$work/api/proxy.js"
+          cp vercel.json "$work/vercel.json"
           cd "$work"
           git init -q
           git checkout -q -b vercel-dist
