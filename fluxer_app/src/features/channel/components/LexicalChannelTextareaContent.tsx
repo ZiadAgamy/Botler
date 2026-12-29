@@ -1582,6 +1582,7 @@ export const LexicalChannelTextareaContent = observer(
 							onClose={handleCloseMobilePlusSheet}
 							onUploadFile={handleFileButtonClick}
 							onCreatePoll={canCreatePolls && !textareaInputDisabled ? handleCreatePoll : undefined}
+							onCreateEmbed={textareaInputDisabled ? undefined : handleCreateEmbed}
 							textareaValue={value}
 							onUploadAsFile={handleUploadMessageAsFile}
 							data-flx="channel.lexical-channel-textarea-content.mobile-textarea-plus-bottom-sheet"
