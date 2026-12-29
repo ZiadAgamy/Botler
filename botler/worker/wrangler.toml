@@ -1,0 +1,17 @@
+name = "botler"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "../../fluxer_app/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+UPSTREAM_API = "https://fluxer.com/api"
+UPSTREAM_GATEWAY = "wss://gateway.fluxer.com"
+UPSTREAM_MEDIA = "https://fluxerusercontent.com"
+PUBLIC_ORIGIN = "https://botler.example.com"
+MEDIA_VIA_PROXY = "1"
+

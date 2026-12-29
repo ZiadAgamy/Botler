@@ -25,6 +25,16 @@ const WASM_LICENSE_FILES = [
 	{source: 'libfluxwebp/simd/LICENSE', asset: 'assets/libfluxwebp-LICENSE-EMSCRIPTEN.txt'},
 ];
 
+const BRANDING_ASSETS = [
+	'icon-192.png',
+	'icon-512.png',
+	'apple-touch-icon.png',
+	'favicon-32x32.png',
+	'favicon-16x16.png',
+	'favicon.ico',
+	'mstile-150x150.png',
+];
+
 const VOICE_WASM_LICENSE_FILES = [
 	{source: 'client-core/NOTICE.md', asset: 'assets/libfluxvoice-NOTICE.txt'},
 	{source: 'protocol/LICENSE-WEBRTC.txt', asset: 'assets/libfluxvoice-LICENSE-WEBRTC.txt'},
@@ -38,10 +48,9 @@ function resolveStaticCdnEndpoint(staticCdnEndpoint) {
 function generateManifest(staticCdnEndpoint) {
 	const cdn = resolveStaticCdnEndpoint(staticCdnEndpoint);
 	const manifest = {
-		name: 'Fluxer',
-		short_name: 'Fluxer',
-		description:
-			'Fluxer is a free and open source instant messaging and VoIP platform built for friends, groups, and communities.',
+		name: 'Botler',
+		short_name: 'Botler',
+		description: 'Botler is a client for Fluxer that signs in with a bot token.',
 		id: '/',
 		start_url: '/app',
 		display: 'standalone',
@@ -54,29 +63,29 @@ function generateManifest(staticCdnEndpoint) {
 		scope_extensions: [],
 		icons: [
 			{
-				src: `${cdn}/web/android-chrome-192x192.png`,
+				src: '/icons/icon-192.png',
 				sizes: '192x192',
 				type: 'image/png',
 				purpose: 'maskable any',
 			},
 			{
-				src: `${cdn}/web/android-chrome-512x512.png`,
+				src: '/icons/icon-512.png',
 				sizes: '512x512',
 				type: 'image/png',
 				purpose: 'maskable any',
 			},
 			{
-				src: `${cdn}/web/apple-touch-icon.png`,
+				src: '/icons/apple-touch-icon.png',
 				sizes: '180x180',
 				type: 'image/png',
 			},
 			{
-				src: `${cdn}/web/favicon-32x32.png`,
+				src: '/icons/favicon-32x32.png',
 				sizes: '32x32',
 				type: 'image/png',
 			},
 			{
-				src: `${cdn}/web/favicon-16x16.png`,
+				src: '/icons/favicon-16x16.png',
 				sizes: '16x16',
 				type: 'image/png',
 			},
@@ -92,7 +101,7 @@ function generateBrowserConfig(staticCdnEndpoint) {
 <browserconfig>
   <msapplication>
     <tile>
-      <square150x150logo src="${cdn}/web/mstile-150x150.png"/>
+      <square150x150logo src="/icons/mstile-150x150.png"/>
       <TileColor>#4641D9</TileColor>
     </tile>
   </msapplication>
@@ -134,6 +143,18 @@ class StaticFilesPlugin {
 		return assetNames;
 	}
 
+	emitBranding(compilation) {
+		const brandingDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../src/media/branding');
+		for (const file of BRANDING_ASSETS) {
+			const sourcePath = path.join(brandingDir, file);
+			compilation.fileDependencies.add(sourcePath);
+			if (!fs.existsSync(sourcePath)) {
+				throw new Error(`StaticFilesPlugin: branding asset ${sourcePath} is missing.`);
+			}
+			compilation.emitAsset(`icons/${file}`, new sources.RawSource(fs.readFileSync(sourcePath)));
+		}
+	}
+
 	apply(compiler) {
 		compiler.hooks.thisCompilation.tap('StaticFilesPlugin', (compilation) => {
 			let fontNoticeAsset;
@@ -159,6 +180,7 @@ class StaticFilesPlugin {
 						new sources.RawSource(generateBrowserConfig(this.staticCdnEndpoint)),
 					);
 					compilation.emitAsset('robots.txt', new sources.RawSource(generateRobotsTxt()));
+					this.emitBranding(compilation);
 					fontNoticeAsset = this.emitLicenseFiles(compilation, this.fontsDir, FONT_LICENSE_FILES, 'fonts').get(
 						'NOTICE.md',
 					);

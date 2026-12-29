@@ -1,0 +1,66 @@
+name: botler build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'botler/**'
+
+permissions:
+  contents: read
+
+env:
+  FLUXER_CI_BIN: ${{ github.workspace }}/target/debug/fluxer-ci
+  CARGO_PROFILE_DEV_DEBUG: none
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  web:
+    name: build web client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Rust toolchain (CI helpers)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-unknown-unknown
+
+      - name: Set up ci helper
+        uses: ./.github/actions/ci-helper
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: '"$FLUXER_CI_BIN" ci --step install_dependencies'
+
+      - name: Build client
+        env:
+          BUILD_CHANNEL: stable
+          BUILD_VERSION: '0.1.0'
+          PUBLIC_STATIC_CDN_ENDPOINT: 'https://fluxerstatic.com'
+        run: pnpm --filter fluxer_app build
+
+      - name: Package dist
+        run: |
+          tar -czf botler-dist.tar.gz -C fluxer_app dist
+          ls -la botler-dist.tar.gz
+
+      - name: Upload dist
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: botler-dist
+          path: botler-dist.tar.gz
+          retention-days: 14
