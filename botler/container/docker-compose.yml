@@ -1,0 +1,15 @@
+services:
+  botler:
+    build:
+      context: ../..
+      dockerfile: botler/container/Dockerfile
+    environment:
+      MEDIA_VIA_PROXY: "1"
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://botler:8080
+    depends_on:
+      - botler
+    restart: unless-stopped
