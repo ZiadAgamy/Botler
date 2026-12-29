@@ -81,6 +81,7 @@ import {MessageFlags, Permissions} from '@fluxer/constants/src/ChannelConstants'
 import type {JumpType} from '@fluxer/constants/src/JumpConstants';
 import {MAX_MESSAGES_PER_CHANNEL} from '@fluxer/constants/src/LimitConstants';
 import type {MessageId} from '@fluxer/schema/src/branded/WireIds';
+import type {RichEmbedRequest} from '@fluxer/schema/src/domains/message/MessageRequestSchemas';
 import type {
 	AllowedMentions,
 	MessageReference,
@@ -425,6 +426,7 @@ interface SendMessageParams {
 	flags?: number;
 	stickers?: Array<MessageStickerItem>;
 	poll?: MessageCreatePoll;
+	embeds?: Array<RichEmbedRequest>;
 	tts?: boolean;
 }
 
@@ -746,6 +748,7 @@ export async function send(channelId: string, params: SendMessageParams): Promis
 		flags: params.flags,
 		stickers: params.stickers,
 		poll: params.poll,
+		embeds: params.embeds,
 		tts: params.tts,
 	};
 	if (params.hasAttachments) {
