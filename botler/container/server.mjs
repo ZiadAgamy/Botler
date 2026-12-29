@@ -45,26 +45,31 @@ function originFor(req) {
 	return `${proto}://${req.headers.host}`;
 }
 
-function forwardHeaders(req, origin) {
+function forwardHeaders(req, origin, dropBrowserContext = false) {
 	const headers = {};
 	for (const [name, value] of Object.entries(req.headers)) {
 		if (['host', 'connection', 'content-length', 'accept-encoding'].includes(name)) continue;
 		headers[name] = value;
 	}
 	headers.host = origin.host;
+	if (dropBrowserContext) {
+		delete headers.origin;
+		delete headers.referer;
+		return headers;
+	}
 	headers.origin = origin.origin;
 	headers.referer = origin.origin + '/';
 	return headers;
 }
 
-function proxyHttp(req, res, targetUrl, origin) {
+function proxyHttp(req, res, targetUrl, origin, dropBrowserContext = false) {
 	const target = new URL(targetUrl);
 	const upstream = https.request({
 		hostname: target.hostname,
 		port: 443,
 		path: target.pathname + target.search,
 		method: req.method,
-		headers: forwardHeaders(req, origin),
+		headers: forwardHeaders(req, origin, dropBrowserContext),
 	}, (upstreamRes) => {
 		const headers = {...upstreamRes.headers};
 		delete headers['set-cookie'];
@@ -186,7 +191,7 @@ const server = http.createServer((req, res) => {
 		return;
 	}
 	if (url.pathname.startsWith('/media/') && MEDIA_VIA_PROXY) {
-		proxyHttp(req, res, `${MEDIA_ORIGIN.origin}${url.pathname.slice(6)}${url.search}`, MEDIA_ORIGIN);
+		proxyHttp(req, res, `${MEDIA_ORIGIN.origin}${url.pathname.slice(6)}${url.search}`, MEDIA_ORIGIN, true);
 		return;
 	}
 	for (const prefix of API_PREFIXES) {
