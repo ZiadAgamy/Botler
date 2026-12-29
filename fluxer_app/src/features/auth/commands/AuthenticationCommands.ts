@@ -3,6 +3,7 @@
 import {Endpoints} from '@app/features/app/constants/Endpoints';
 import type {RuntimeConfigSnapshot} from '@app/features/app/state/InstanceSnapshotStore';
 import {markSsoAutoStartSpent} from '@app/features/auth/flow/SsoAutoStart';
+import {botAuthorizationValue} from '@app/features/auth/utils/BotCredential';
 import {parseAccountRestriction} from '@app/features/auth/state/AccountRestriction';
 import type {UserData} from '@app/features/auth/state/AccountStorageContract';
 import Accounts from '@app/features/auth/state/Accounts';
@@ -662,6 +663,33 @@ export async function redeemSignInLink(token: string, target: InstanceHTTPTarget
 		headers: withAuthLocaleHeader(),
 	});
 	return response.body;
+}
+
+export interface BotTokenLoginPayload {
+	token: string;
+	userId: string;
+	userData: UserData;
+}
+
+export async function loginWithBotToken(token: string, target: InstanceHTTPTarget): Promise<BotTokenLoginPayload> {
+	const credential = botAuthorizationValue(token);
+	const response = await instanceRequest<UserPartial>({
+		method: 'GET',
+		path: Endpoints.USER_ME,
+		target,
+		auth: 'none',
+		headers: withAuthLocaleHeader({Authorization: credential}),
+		retries: 0,
+	});
+	const user = response.body;
+	return {
+		token: credential,
+		userId: user.id,
+		userData: authResponseUserToUserData(user) ?? {
+			username: user.username,
+			discriminator: user.discriminator,
+		},
+	};
 }
 
 export async function authorizeIp(token: string, target: InstanceHTTPTarget): Promise<VerificationResult> {

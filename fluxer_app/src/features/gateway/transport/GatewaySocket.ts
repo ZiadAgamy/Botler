@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {flushBootHydration} from '@app/features/boot_state/BootHydration';
+import {gatewayCredential} from '@app/features/auth/utils/BotCredential';
 import {afterBootReveal, isBootRevealHeld} from '@app/features/boot_state/BootReveal';
 import {
 	type CompressionType,
@@ -1262,7 +1263,7 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		this.sendPayload({
 			op: GatewayOpcodes.IDENTIFY,
 			d: {
-				token: this.options.token,
+				token: gatewayCredential(this.options.token),
 				properties: this.options.properties,
 				...(this.options.presence && {presence: this.options.presence}),
 				flags,
@@ -1282,7 +1283,7 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		this.sendPayload({
 			op: GatewayOpcodes.RESUME,
 			d: {
-				token: this.options.token,
+				token: gatewayCredential(this.options.token),
 				session_id: this.activeSessionId,
 				seq: this.lastSequenceNumber,
 			},

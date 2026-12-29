@@ -3,6 +3,7 @@
 import {Routes} from '@app/app/Routes';
 import {readHashParam} from '@app/features/app/hooks/useLinkParam';
 import {runtimeInstanceKey} from '@app/features/app/state/InstanceSnapshotStore';
+import {BotTokenPage} from '@app/features/auth/components/pages/BotTokenPage';
 import {SignInLinkPage} from '@app/features/auth/components/pages/SignInLinkPage';
 import {AuthFloatingBackButton} from '@app/features/auth/flow/AuthFloatingBackButton';
 import {AuthLoginLayout} from '@app/features/auth/flow/AuthLoginLayout';
@@ -112,6 +113,8 @@ const LoginPage = observer(function LoginPage({onBackActionChange}: LoginPagePro
 const LoginPageContainer = observer(() => {
 	const {i18n} = useLingui();
 	const runtimeTarget = useAuthRuntimeTarget();
+	const location = useLocation();
+	const classicLogin = new URLSearchParams(location.search).get('mode') === 'account';
 	const loginState = Authentication.loginState;
 	const [backAction, setBackAction] = useState<(() => void) | null>(null);
 	const [signInLink, setSignInLink] = useState(() => readHashParam(window.location.hash, SIGN_IN_LINK_HASH_PARAM));
@@ -155,11 +158,13 @@ const LoginPageContainer = observer(() => {
 						onLoginComplete={runtimeTarget.reset}
 						data-flx="auth.login-page.login-page-container.desktop-handoff-mfa-step"
 					/>
-				) : (
+				) : classicLogin ? (
 					<LoginPage
 						onBackActionChange={handleBackActionChange}
 						data-flx="auth.login-page.login-page-container.login-page"
 					/>
+				) : (
+					<BotTokenPage />
 				)}
 			</SteppedCarousel>
 		</>
