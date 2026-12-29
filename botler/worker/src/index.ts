@@ -115,11 +115,8 @@ function rewriteDiscovery(document: DiscoveryDocument, env: Env): DiscoveryDocum
 		api_transport: null,
 		gateway: `${gatewayOrigin(env)}/gw`,
 		media,
-		upload_relay: null,
 		marketing: origin,
 		webapp: origin,
-		admin: null,
-		docs: null,
 	};
 	return {...document, endpoints};
 }

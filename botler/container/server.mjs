@@ -101,11 +101,8 @@ async function serveDiscovery(req, res) {
 		api_transport: null,
 		gateway: `${origin.replace(/^http/, 'ws')}/gw`,
 		media: MEDIA_VIA_PROXY ? `${origin}/media` : document.endpoints.media,
-		upload_relay: null,
 		marketing: origin,
 		webapp: origin,
-		admin: null,
-		docs: null,
 	};
 	res.writeHead(200, {'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*'});
 	res.end(JSON.stringify(document));
