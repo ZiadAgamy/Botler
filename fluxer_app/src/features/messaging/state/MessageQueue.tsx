@@ -61,6 +61,7 @@ import PrivacyPreferences from '@app/features/user/state/PrivacyPreferences';
 import {accountGateReason} from '@app/features/user/utils/AccountGatePresentation';
 import {Queue} from '@app/lib/list/ListQueue';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
+import type {RichEmbedRequest} from '@fluxer/schema/src/domains/message/MessageRequestSchemas';
 import type {
 	AllowedMentions,
 	Message,
@@ -133,6 +134,7 @@ interface SendMessagePayload extends BaseMessagePayload {
 	flags?: number;
 	stickers?: Array<MessageStickerItem>;
 	poll?: MessageCreatePoll;
+	embeds?: Array<RichEmbedRequest>;
 	tts?: boolean;
 }
 
@@ -902,6 +904,7 @@ class MessageQueue extends Queue<MessageQueuePayload, RestResponse<Message> | un
 			flags: payload.flags,
 			stickers: payload.stickers,
 			poll: payload.poll,
+			embeds: payload.embeds,
 			tts: payload.tts,
 		});
 		logger.debug(`Sending message to channel ${channelId}`);
