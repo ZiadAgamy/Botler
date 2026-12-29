@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: botler-build
+  cancel-in-progress: true
+
 env:
   FLUXER_CI_BIN: ${{ github.workspace }}/target/debug/fluxer-ci
   CARGO_PROFILE_DEV_DEBUG: none

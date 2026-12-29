@@ -1,0 +1,106 @@
+name: botler upstream sync
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: botler-upstream-sync
+  cancel-in-progress: false
+
+env:
+  FLUXER_CI_BIN: ${{ github.workspace }}/target/debug/fluxer-ci
+  CARGO_PROFILE_DEV_DEBUG: none
+  CARGO_INCREMENTAL: '0'
+
+jobs:
+  sync:
+    name: merge upstream
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
+    steps:
+      - name: Checkout main with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "Botler sync"
+          git config user.email "68960255+ZiadAgamy@users.noreply.github.com"
+
+      - name: Merge upstream
+        id: merge
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/fluxerapp/fluxer.git
+          git fetch --no-tags upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "already up to date"
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git merge --no-edit upstream/main; then
+            git merge --abort || true
+            echo "UPSTREAM MERGE CONFLICT: upstream/main does not merge cleanly into Botler main. Nothing was pushed. Resolve by hand." >&2
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          git push origin main
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: rebuild after sync
+    needs: sync
+    if: needs.sync.outputs.merged == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Rust toolchain (CI helpers)
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
+        with:
+          toolchain: "1.100.1"
+          targets: wasm32-unknown-unknown
+
+      - name: Set up ci helper
+        uses: ./.github/actions/ci-helper
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: '"$FLUXER_CI_BIN" ci --step install_dependencies'
+
+      - name: Build client
+        env:
+          BUILD_CHANNEL: stable
+          BUILD_VERSION: '0.1.0'
+          PUBLIC_STATIC_CDN_ENDPOINT: 'https://fluxerstatic.com'
+        run: pnpm --filter fluxer_app build
+
+      - name: Package dist
+        run: |
+          tar -czf botler-dist.tar.gz -C fluxer_app/dist dist
+
+      - name: Upload dist
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: botler-dist-synced
+          path: botler-dist.tar.gz
+          retention-days: 14
