@@ -28,6 +28,12 @@ not bundled. The code is AGPL-3.0-or-later, as upstream.
 Voice is out of scope for the first version: Fluxer refuses voice sessions for bots, so the
 voice button stays where it is and does nothing.
 
+Attachments up to 25 MB send and land in the channel. A send that has to be retried cannot post
+twice: the client keeps one nonce per message, and Fluxer answers a repeated nonce with the
+message it already made. The client updates itself: every build carries its commit, so the
+service worker's address and caches change, and the next load asks the network for the shell
+before falling back to the cached copy.
+
 ## What this fork changes
 
 | Area | Change |
