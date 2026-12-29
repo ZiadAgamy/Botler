@@ -65,10 +65,12 @@
 	align-items: center;
 	gap: 0.5rem;
 	min-width: 0;
+	flex-wrap: wrap;
 }
 
 .colorInput {
-	width: 6.5rem;
+	width: 8rem;
+	flex: 0 0 auto;
 	font-family: monospace;
 }
 
@@ -76,6 +78,7 @@
 	display: flex;
 	gap: 0.375rem;
 	flex-wrap: wrap;
+	flex: 1 1 auto;
 }
 
 .swatch {
@@ -143,8 +146,6 @@
 
 .previewColumn {
 	min-width: 0;
-	position: sticky;
-	top: 0;
 }
 
 .previewEmpty {
@@ -246,10 +247,9 @@
 
 .embedThumbnail {
 	border-radius: var(--radius-md);
-	float: right;
-	margin: 0 0 0.5rem 0.75rem;
-	max-height: 5rem;
-	max-width: 5rem;
+	justify-self: start;
+	max-height: 6rem;
+	max-width: 6rem;
 	object-fit: cover;
 }
 
