@@ -20,6 +20,7 @@ import {modal, push as pushModal} from '@app/features/ui/commands/ModalCommands'
 import Users from '@app/features/user/state/Users';
 import {MessageStates, MessageTypes, Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {CHANNEL_RATE_LIMIT_PER_USER_MAX} from '@fluxer/constants/src/LimitConstants';
+import type {RichEmbedRequest} from '@fluxer/schema/src/domains/message/MessageRequestSchemas';
 import type {
 	AllowedMentions,
 	MessageAttachment,
@@ -287,5 +288,29 @@ export const useMessageSubmission = ({
 		},
 		[accountKey, channel?.id, referencedMessage, replyingMessage],
 	);
-	return {sendMessage, sendOptimisticMessage, sendPoll};
+	const sendEmbed = useCallback(
+		(embed: RichEmbedRequest) => {
+			const currentUser = Users.getCurrentUser();
+			if (!channel || !currentUser || !accountOwnsActiveView(accountKey)) return false;
+			if (isBlockedBySlowmode(channel)) return false;
+			const nonce = SnowflakeUtils.fromTimestamp(Date.now());
+			if (!MessageCommands.reserveSend(channel.id, nonce)) return false;
+			const messageReference = MessageSubmitUtils.prepareMessageReference(channel.id, referencedMessage);
+			MessageCommands.stopReply(channel.id);
+			SlowmodeCommands.prepareMessageSend(channel.id);
+			const pendingSend = SlowmodeCommands.recordPendingMessageSend(channel.id);
+			const sending = MessageCommands.send(channel.id, {
+				content: '',
+				nonce,
+				allowedMentions: {replied_user: replyingMessage?.mentioning ?? true},
+				messageReference,
+				embeds: [embed],
+			});
+			settlePendingSend(channel.id, pendingSend, sending);
+			ComponentBus.dispatch('MESSAGE_SENT', {channelId: channel.id});
+			return true;
+		},
+		[accountKey, channel?.id, referencedMessage, replyingMessage],
+	);
+	return {sendMessage, sendOptimisticMessage, sendPoll, sendEmbed};
 };
