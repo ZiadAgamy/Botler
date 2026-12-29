@@ -1,15 +1,24 @@
-<img src="fluxer_app/src/media/branding/icon-192.png" width="88" align="right" alt="Botler">
+<p align="center">
+  <img src="fluxer_app/src/media/branding/icon-192.png" width="96" alt="Botler">
+</p>
 
-# Botler
+<h1 align="center">Botler</h1>
 
-A client for Fluxer that signs in with a bot token instead of an email address and password.
+<p align="center">A Fluxer client that signs in with a bot token.</p>
 
-Botler is this fork of [fluxerapp/fluxer](https://github.com/fluxerapp/fluxer). The client is the
-whole program, not a wrapper: servers, channels, messages, threads, reactions, search and settings
-all come from the real client code, talking to Fluxer's own API.
+<p align="center">
+  <a href="https://github.com/ZiadAgamy/Botler/actions/workflows/botler-build.yaml"><img src="https://github.com/ZiadAgamy/Botler/actions/workflows/botler-build.yaml/badge.svg?branch=main" alt="Build status"></a>
+  <img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg" alt="AGPL-3.0-or-later">
+  <img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="0.1.0">
+</p>
 
-Not affiliated with Fluxer Platform AB. Botler uses its own name and marks; Fluxer's are not
-bundled. The code is AGPL-3.0-or-later, as upstream.
+## What it is
+
+Botler is this fork of [fluxerapp/fluxer](https://github.com/fluxerapp/fluxer), with the email and
+password sign-in replaced by a bot token.
+
+The client is the whole program, not a wrapper. Servers, channels, messages, threads, reactions,
+search and settings all come from the real client code, talking to Fluxer's own API.
 
 ## Using it
 
@@ -22,20 +31,7 @@ are what the bot can see, and anything it sends comes from the bot. The token st
 Voice is out of scope. Fluxer refuses voice sessions for bots, so the voice button is there and does
 nothing.
 
-## Status
-
-| Milestone | What it means | State |
-| --- | --- | --- |
-| M0 | fork, build, run, sign in with a normal Fluxer account | done |
-| M1 | the proxy on Botler's own origin | done |
-| M2 | sign in with a bot token | done |
-| M3 | reading servers, channels and messages | done |
-| M4 | sending messages | done |
-| M5 | removing the account screens | done |
-| M6 | upstream sync | done |
-| M7 | publishing and versioning 0.1.0 | done |
-
-## How it is deployed
+## How it is built and served
 
 The build and the serving are split, on purpose.
 
@@ -52,7 +48,7 @@ that needs a clang which targets wasm32. Vercel's build image has no such clang,
 cannot produce the real client. Building in Actions and serving the output keeps the client exactly
 what it is when you build it locally.
 
-What a deployment contains:
+A deployment is three things:
 
 - the built client at the root of `vercel-dist`
 - `api/proxy.js`, one small function that answers `/.well-known/fluxer` with this origin's endpoints
@@ -65,7 +61,7 @@ The gateway is not proxied. The client opens `wss://gateway.fluxer.com` directly
 The repository also carries two earlier ways to serve the client, a Cloudflare Worker in
 `botler/worker` and a Node server in `botler/container`. The live site uses neither.
 
-## Build it yourself
+### Building it yourself
 
 Needs Rust with the `wasm32-unknown-unknown` target, Node 26 and pnpm. The repository's own build
 tool is a Rust program, so a plain Node install is not enough.
@@ -79,9 +75,7 @@ pnpm --filter fluxer_app build
 
 The result is `fluxer_app/dist`. Pushing to `main` builds it on GitHub's machines as well.
 
-## Settings
-
-Build time:
+Build-time settings:
 
 | Variable | Meaning |
 | --- | --- |
@@ -103,5 +97,7 @@ Build time:
 ## Licence
 
 AGPL-3.0-or-later, inherited from upstream. Botler is a modified version of Fluxer; the source of
-this fork is the corresponding source. Fluxer's own trademarks and artwork belong to Fluxer Platform
-AB and are not used here.
+this fork is the corresponding source.
+
+Not affiliated with Fluxer Platform AB. Botler uses its own name and marks; Fluxer's own trademarks
+and artwork belong to Fluxer Platform AB and are not used here.
