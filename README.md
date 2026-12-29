@@ -22,7 +22,7 @@ search and settings all come from the real client code, talking to Fluxer's own 
 
 ## Using it
 
-Open the site, paste a bot token, press Sign in.
+Open [botler.fluxer.my](https://botler.fluxer.my), paste a bot token, press Sign in.
 
 A bot token is the application id and the bot secret from your application's Bot page on Fluxer,
 written as `id.secret`. Botler signs in as that bot, so the servers, channels and messages it shows
