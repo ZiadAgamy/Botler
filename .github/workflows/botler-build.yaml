@@ -57,6 +57,24 @@ jobs:
           PUBLIC_STATIC_CDN_ENDPOINT: 'https://fluxerstatic.com'
         run: pnpm --filter fluxer_app build
 
+      - name: Publish the generated wasm packages
+        run: |
+          set -euo pipefail
+          mkdir -p botler/prebuilt/pkgs
+          for name in libfluxcore libfluxvoice libfluxplayout libfluxwebp markdown_parser; do
+            if [ -d "fluxer_app/pkgs/$name" ]; then
+              rm -rf "botler/prebuilt/pkgs/$name"
+              cp -R "fluxer_app/pkgs/$name" "botler/prebuilt/pkgs/$name"
+            fi
+          done
+          git add -f botler/prebuilt/pkgs
+          if git diff --cached --quiet; then
+            echo "the prebuilt wasm packages are already current"
+            exit 0
+          fi
+          git -c user.name="Botler build" -c user.email="68960255+ZiadAgamy@users.noreply.github.com" commit -m "Refresh the prebuilt wasm packages"
+          git push origin HEAD:main
+
       - name: Package dist
         run: |
           tar -czf botler-dist.tar.gz -C fluxer_app dist
