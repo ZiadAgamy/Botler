@@ -13,6 +13,7 @@ import {useAuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
 import {isBotToken, normalizeBotToken} from '@app/features/auth/utils/BotCredential';
 import {SIGN_IN_EASTER_EGG_URL} from '@app/features/auth/utils/SignInEasterEgg';
 import type {LoginSuccessPayload} from '@app/features/auth/state/AuthFlow';
+import {HttpError} from '@app/features/platform/types/EndpointError';
 import {instanceTargetFromSnapshot} from '@app/features/platform/transport/InstanceHTTP';
 import {Button} from '@app/features/ui/button/Button';
 import * as FormUtils from '@app/lib/forms';
@@ -29,6 +30,16 @@ const TOKEN_LABEL_DESCRIPTOR = msg({
 const TOKEN_PLACEHOLDER_DESCRIPTOR = msg({
 	message: 'application id and secret',
 	comment: 'Placeholder hint for the bot token field. The token looks like an application id, a dot, then a secret.',
+});
+
+const RATE_LIMITED_DESCRIPTOR = msg({
+	message: 'Fluxer is limiting sign-ins from this client right now. Wait a minute, then try again.',
+	comment: 'Error shown when Fluxer rate limits the request that checks a bot token.',
+});
+
+const TOKEN_REFUSED_DESCRIPTOR = msg({
+	message: 'Fluxer refused that token. Check that it is the current token for the application, and that the application still exists.',
+	comment: 'Error shown when Fluxer answers that a bot token is not valid.',
 });
 
 const INVALID_TOKEN_DESCRIPTOR = msg({
@@ -79,7 +90,13 @@ const BotTokenContent = observer(function BotTokenContent({
 			}
 		} catch (failure) {
 			if (!AuthenticationCommands.showAccountRestriction(failure)) {
-				setError(FormUtils.extractErrorMessage(i18n, failure));
+				if (failure instanceof HttpError && failure.status === 429) {
+					setError(i18n._(RATE_LIMITED_DESCRIPTOR));
+				} else if (failure instanceof HttpError && (failure.status === 401 || failure.status === 403)) {
+					setError(i18n._(TOKEN_REFUSED_DESCRIPTOR));
+				} else {
+					setError(FormUtils.extractErrorMessage(i18n, failure));
+				}
 			}
 		} finally {
 			setBusy(false);

@@ -671,16 +671,48 @@ export interface BotTokenLoginPayload {
 	userData: UserData;
 }
 
+const BOT_TOKEN_CHECK_ATTEMPTS = 3;
+const BOT_TOKEN_CHECK_BASE_DELAY_MS = 1500;
+const BOT_TOKEN_CHECK_MAX_DELAY_MS = 5000;
+
+function botTokenCheckDelayMs(failure: unknown, attempt: number): number {
+	const fallback = Math.min(BOT_TOKEN_CHECK_BASE_DELAY_MS * attempt, BOT_TOKEN_CHECK_MAX_DELAY_MS);
+	if (!(failure instanceof HttpError)) return fallback;
+	const retryAfter = Number(failure.responseHeaders?.['retry-after']);
+	if (Number.isFinite(retryAfter) && retryAfter > 0) {
+		return Math.min(retryAfter * 1000, BOT_TOKEN_CHECK_MAX_DELAY_MS);
+	}
+	return fallback;
+}
+
 export async function loginWithBotToken(token: string, target: InstanceHTTPTarget): Promise<BotTokenLoginPayload> {
 	const credential = botAuthorizationValue(token);
-	const response = await instanceRequest<UserPartial>({
-		method: 'GET',
-		path: Endpoints.USER_ME,
-		target,
-		auth: 'none',
-		headers: withAuthLocaleHeader({Authorization: credential}),
-		retries: 0,
-	});
+	let response: {body: UserPartial} | null = null;
+	let lastFailure: unknown = null;
+	for (let attempt = 1; attempt <= BOT_TOKEN_CHECK_ATTEMPTS; attempt += 1) {
+		try {
+			response = await instanceRequest<UserPartial>({
+				method: 'GET',
+				path: Endpoints.USER_ME,
+				target,
+				auth: 'none',
+				headers: withAuthLocaleHeader({Authorization: credential}),
+				retries: 0,
+			});
+			lastFailure = null;
+			break;
+		} catch (failure) {
+			lastFailure = failure;
+			const transient = failure instanceof HttpError && (failure.status === 429 || failure.status >= 500);
+			if (!transient || attempt === BOT_TOKEN_CHECK_ATTEMPTS) {
+				throw failure;
+			}
+			await new Promise((resolve) => setTimeout(resolve, botTokenCheckDelayMs(failure, attempt)));
+		}
+	}
+	if (response === null) {
+		throw lastFailure;
+	}
 	const user = response.body;
 	return {
 		token: credential,
