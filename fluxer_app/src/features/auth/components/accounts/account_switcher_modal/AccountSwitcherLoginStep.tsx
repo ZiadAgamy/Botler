@@ -4,7 +4,7 @@ import {BotTokenForm} from '@app/features/auth/components/pages/BotTokenPage';
 import type {AccountSwitcherAuthPurpose} from '@app/features/auth/components/accounts/account_switcher_modal/AccountSwitcherAuthTypes';
 import type {StepTitleChangeHandler} from '@app/features/auth/flow/useReportStepTitle';
 import type {LoginSuccessPayload} from '@app/features/auth/state/AuthFlow';
-import type {AuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
+import {AuthRuntimeTargetProvider, type AuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
 import type React from 'react';
 
 interface AccountSwitcherLoginStepProps {
@@ -27,5 +27,9 @@ export function AccountSwitcherLoginStep({
 	if (runtimeSnapshot == null) {
 		return null;
 	}
-	return <BotTokenForm runtimeSnapshot={runtimeSnapshot} onLoginComplete={onLoginComplete} />;
+	return (
+		<AuthRuntimeTargetProvider target={runtimeTarget}>
+			<BotTokenForm runtimeSnapshot={runtimeSnapshot} onLoginComplete={onLoginComplete} />
+		</AuthRuntimeTargetProvider>
+	);
 }

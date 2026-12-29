@@ -130,18 +130,6 @@ export async function fetchAppShellNavigation(
 	request: Request,
 	keepAlive: (work: Promise<unknown>) => void,
 ): Promise<Response> {
-	const cached = servesSignedInShell(new URL(request.url).pathname)
-		? await readAppShell(runtime).catch(() => undefined)
-		: undefined;
-	if (cached) {
-		keepAlive(
-			runtime
-				.fetch(shellRequest(runtime, APP_SHELL_SEED_PATH, 'no-cache', 'low'))
-				.then((response) => storeAppShell(runtime, response))
-				.catch(() => undefined),
-		);
-		return cached;
-	}
 	return fetchNetworkShell(runtime, request, keepAlive);
 }
 

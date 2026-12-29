@@ -19,9 +19,9 @@ not bundled. The code is AGPL-3.0-or-later, as upstream.
 | M0 | fork, build, run, log in with a normal Fluxer account | done |
 | M1 | the proxy on Botler's own origin | code written, not deployed |
 | M2 | sign in with a bot token | done |
-| M3 | reading servers, channels and messages | not started |
-| M4 | sending messages | not started |
-| M5 | removing the account screens | not started |
+| M3 | reading servers, channels and messages | done |
+| M4 | sending messages | done |
+| M5 | removing the account screens | done |
 | M6 | upstream sync on a bot-mode branch | done |
 | M7 | publishing and versioning 0.1.0 | not started |
 
