@@ -144,7 +144,7 @@ class StaticFilesPlugin {
 	}
 
 	emitBranding(compilation) {
-		const brandingDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../src/media/branding');
+		const brandingDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../src/media/branding');
 		for (const file of BRANDING_ASSETS) {
 			const sourcePath = path.join(brandingDir, file);
 			compilation.fileDependencies.add(sourcePath);
