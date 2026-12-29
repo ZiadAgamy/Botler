@@ -18,7 +18,14 @@ import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
 import {KeybindHint} from '@app/features/ui/keybind_hint/KeybindHint';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {ChartBarHorizontalIcon, GiftIcon, MicrophoneIcon, PaperclipIcon, UploadSimpleIcon} from '@phosphor-icons/react';
+import {
+	ChartBarHorizontalIcon,
+	CodeIcon,
+	GiftIcon,
+	MicrophoneIcon,
+	PaperclipIcon,
+	UploadSimpleIcon,
+} from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 
 const YOU_DO_NOT_HAVE_PERMISSION_TO_UPLOAD_FILES_DESCRIPTOR = msg({
@@ -36,6 +43,10 @@ const UPLOAD_YOUR_MESSAGE_AS_A_FILE_DESCRIPTOR = msg({
 const SEND_GIFT_DESCRIPTOR = msg({
 	message: 'Send gift',
 	comment: 'Plus menu item that opens the gift purchase flow.',
+});
+const CREATE_EMBED_MESSAGE_DESCRIPTOR = msg({
+	message: 'Create Embed Message',
+	comment: 'Plus menu item that opens the embed builder to send a rich embed.',
 });
 const SEND_VOICE_MESSAGE_DESCRIPTOR = msg({
 	message: 'Send voice message',
@@ -76,6 +87,7 @@ interface TextareaPlusMenuProps {
 	onSendVoiceMessage?: () => void;
 	onCreateThread?: () => void;
 	onCreatePoll?: () => void;
+	onCreateEmbed?: () => void;
 }
 
 export const TextareaPlusMenu = observer(
@@ -89,6 +101,7 @@ export const TextareaPlusMenu = observer(
 		onSendVoiceMessage,
 		onCreateThread,
 		onCreatePoll,
+		onCreateEmbed,
 	}: TextareaPlusMenuProps) => {
 		const {i18n} = useLingui();
 		const showGifButton = Accessibility.showGifButton;
@@ -160,6 +173,17 @@ export const TextareaPlusMenu = observer(
 						data-flx="channel.textarea.textarea-plus-menu.menu-item.create-poll"
 					>
 						{i18n._(CREATE_POLL_DESCRIPTOR)}
+					</MenuItem>
+				)}
+				{onCreateEmbed && (
+					<MenuItem
+						icon={<CodeIcon weight="bold" data-flx="channel.textarea.textarea-plus-menu.code-icon" />}
+						onClick={onCreateEmbed}
+						disabled={!canSendMessages}
+						hint={canSendMessages ? undefined : cannotSendMessagesHint}
+						data-flx="channel.textarea.textarea-plus-menu.menu-item.create-embed"
+					>
+						{i18n._(CREATE_EMBED_MESSAGE_DESCRIPTOR)}
 					</MenuItem>
 				)}
 				{canSendGift && (
