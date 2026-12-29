@@ -17,11 +17,11 @@
   },
   {
    "source": "/api/:path*",
-   "destination": "https://web.fluxer.app/api/:path*"
+   "destination": "/api/proxy?p=/api/:path*"
   },
   {
    "source": "/fx/:path*",
-   "destination": "https://web.fluxer.app/api/:path*"
+   "destination": "/api/proxy?p=/fx/:path*"
   },
   {
    "source": "/login",
