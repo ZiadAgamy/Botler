@@ -11,7 +11,7 @@ import {useAuthPresentation} from '@app/features/auth/flow/useAuthPresentation';
 import {AuthCardVariant} from '@app/features/auth/state/AuthLayoutContext';
 import {useAuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
 import {isBotToken, normalizeBotToken} from '@app/features/auth/utils/BotCredential';
-import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
+import {SIGN_IN_EASTER_EGG_URL} from '@app/features/auth/utils/SignInEasterEgg';
 import type {LoginSuccessPayload} from '@app/features/auth/state/AuthFlow';
 import {instanceTargetFromSnapshot} from '@app/features/platform/transport/InstanceHTTP';
 import {Button} from '@app/features/ui/button/Button';
@@ -53,7 +53,8 @@ const BotTokenContent = observer(function BotTokenContent({
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 	const handleEasterEgg = () => {
-		RouterUtils.transitionTo('/login?mode=account');
+		if (SIGN_IN_EASTER_EGG_URL === '') return;
+		window.open(SIGN_IN_EASTER_EGG_URL, '_blank', 'noopener,noreferrer');
 	};
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();

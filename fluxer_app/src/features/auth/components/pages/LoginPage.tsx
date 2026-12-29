@@ -69,7 +69,7 @@ interface LoginPageProps {
 	readonly onBackActionChange: (action: (() => void) | null) => void;
 }
 
-const LoginPage = observer(function LoginPage({onBackActionChange}: LoginPageProps) {
+export const LoginPage = observer(function LoginPage({onBackActionChange}: LoginPageProps) {
 	const {i18n} = useLingui();
 	const runtimeTarget = useAuthRuntimeTarget();
 	const location = useLocation();
@@ -113,8 +113,6 @@ const LoginPage = observer(function LoginPage({onBackActionChange}: LoginPagePro
 const LoginPageContainer = observer(() => {
 	const {i18n} = useLingui();
 	const runtimeTarget = useAuthRuntimeTarget();
-	const location = useLocation();
-	const classicLogin = new URLSearchParams(location.search).get('mode') === 'account';
 	const loginState = Authentication.loginState;
 	const [backAction, setBackAction] = useState<(() => void) | null>(null);
 	const [signInLink, setSignInLink] = useState(() => readHashParam(window.location.hash, SIGN_IN_LINK_HASH_PARAM));
@@ -157,11 +155,6 @@ const LoginPageContainer = observer(() => {
 						fallbackRedirectPath={Routes.ME}
 						onLoginComplete={runtimeTarget.reset}
 						data-flx="auth.login-page.login-page-container.desktop-handoff-mfa-step"
-					/>
-				) : classicLogin ? (
-					<LoginPage
-						onBackActionChange={handleBackActionChange}
-						data-flx="auth.login-page.login-page-container.login-page"
 					/>
 				) : (
 					<BotTokenPage />
