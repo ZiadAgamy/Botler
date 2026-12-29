@@ -149,7 +149,9 @@ function serveStatic(req, res, pathname) {
 }
 
 function proxyWebSocket(req, socket, head) {
-	const pathname = req.url.startsWith('/gw') ? req.url.slice(3) || '/' : req.url;
+	const gatewayUrl = new URL(req.url, 'http://localhost');
+	const gatewayPath = gatewayUrl.pathname.startsWith('/gw') ? gatewayUrl.pathname.slice(3) || '/' : gatewayUrl.pathname;
+	const pathname = `${gatewayPath}${gatewayUrl.search}`;
 	const upstream = tls.connect({host: GATEWAY_HOST, port: 443, servername: GATEWAY_HOST}, () => {
 		const headers = Object.entries(req.headers)
 			.filter(([name]) => name !== 'host')
