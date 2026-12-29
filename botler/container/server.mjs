@@ -9,6 +9,7 @@ const PORT = Number(process.env.PORT || 8080);
 const DIST = process.env.DIST_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
 const API_URL = process.env.UPSTREAM_API || 'https://web.fluxer.app/api';
 const API_ORIGIN = new URL(API_URL);
+const DISCOVERY_URL = process.env.UPSTREAM_DISCOVERY || 'https://fluxer.com/.well-known/fluxer';
 const GATEWAY_HOST = process.env.UPSTREAM_GATEWAY_HOST || 'gateway.fluxer.com';
 const MEDIA_ORIGIN = new URL(process.env.UPSTREAM_MEDIA || 'https://fluxerusercontent.com');
 const PUBLIC_ORIGIN = process.env.PUBLIC_ORIGIN || '';
@@ -82,7 +83,7 @@ function proxyHttp(req, res, targetUrl, origin) {
 async function serveDiscovery(req, res) {
 	const now = Date.now();
 	if (!discoveryCache.body || now - discoveryCache.at > 300000) {
-		const upstream = await fetch(new URL('/.well-known/fluxer', API_ORIGIN.origin));
+		const upstream = await fetch(DISCOVERY_URL);
 		if (!upstream.ok) {
 			res.writeHead(502, {'content-type': 'text/plain'});
 			res.end('discovery failed');

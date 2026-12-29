@@ -2,6 +2,7 @@ interface Env {
 	UPSTREAM_API: string;
 	UPSTREAM_GATEWAY: string;
 	UPSTREAM_MEDIA: string;
+	UPSTREAM_DISCOVERY: string;
 	PUBLIC_ORIGIN: string;
 	MEDIA_VIA_PROXY: string;
 	ASSETS: {fetch: (request: Request) => Promise<Response>};
@@ -130,7 +131,7 @@ async function serveDiscovery(request: Request, env: Env, ctx: ExecutionContext)
 	if (cached !== null) {
 		document = (await cached.json()) as DiscoveryDocument;
 	} else {
-		const upstreamUrl = `${trimTrailingSlash(env.UPSTREAM_API).replace(/\/api$/u, '')}/.well-known/fluxer`;
+		const upstreamUrl = env.UPSTREAM_DISCOVERY;
 		const upstream = await fetch(upstreamUrl, {headers: {accept: 'application/json'}});
 		if (!upstream.ok) {
 			return new Response('upstream discovery failed', {status: 502});

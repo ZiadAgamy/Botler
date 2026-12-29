@@ -9,7 +9,8 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 
 [vars]
-UPSTREAM_API = "https://fluxer.com/api"
+UPSTREAM_API = "https://web.fluxer.app/api"
+UPSTREAM_DISCOVERY = "https://fluxer.com/.well-known/fluxer"
 UPSTREAM_GATEWAY = "wss://gateway.fluxer.com"
 UPSTREAM_MEDIA = "https://fluxerusercontent.com"
 PUBLIC_ORIGIN = "https://botler.example.com"
