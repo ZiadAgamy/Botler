@@ -5,6 +5,7 @@ import {convertEmoticonsToEmoji} from '@app/features/messaging/utils/EmoticonCon
 import {parseSilentMessagePrefix} from '@app/features/messaging/utils/SilentMessagePrefix';
 import {maybeSanitizeOutgoingMessage} from '@app/features/messaging/utils/UrlSanitizationUtils';
 import {MessageFlags} from '@fluxer/constants/src/ChannelConstants';
+import type {RichEmbedRequest} from '@fluxer/schema/src/domains/message/MessageRequestSchemas';
 import type {
 	AllowedMentions,
 	MessageReference,
@@ -76,6 +77,7 @@ export interface MessageCreatePayload {
 	flags?: number;
 	stickers?: Array<MessageStickerItem>;
 	poll?: MessageCreatePoll;
+	embeds?: Array<RichEmbedRequest>;
 	tts?: boolean;
 }
 
@@ -130,7 +132,7 @@ function normalizeMessageEditContent(content: string): string {
 }
 
 export function buildMessageCreateRequest(payload: MessageCreatePayload): MessageCreateRequest {
-	const {content, nonce, attachments, allowedMentions, messageReference, flags, stickers, poll, tts} = payload;
+	const {content, nonce, attachments, allowedMentions, messageReference, flags, stickers, poll, embeds, tts} = payload;
 	const requestBody: MessageCreateRequest = {};
 	if (content != null && hasVisibleMessageContent(content)) {
 		requestBody.content = content;
@@ -155,6 +157,9 @@ export function buildMessageCreateRequest(payload: MessageCreatePayload): Messag
 	}
 	if (poll) {
 		requestBody.poll = poll;
+	}
+	if (embeds?.length) {
+		requestBody.embeds = embeds;
 	}
 	if (tts) {
 		requestBody.tts = true;
