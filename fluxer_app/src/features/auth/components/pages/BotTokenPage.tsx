@@ -11,7 +11,8 @@ import {useAuthPresentation} from '@app/features/auth/flow/useAuthPresentation';
 import {AuthCardVariant} from '@app/features/auth/state/AuthLayoutContext';
 import {useAuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
 import {isBotToken, normalizeBotToken} from '@app/features/auth/utils/BotCredential';
-import {SIGN_IN_EASTER_EGG_URL} from '@app/features/auth/utils/SignInEasterEgg';
+import * as RouterUtils from '@app/features/navigation/utils/RouterUtils';
+import type {LoginSuccessPayload} from '@app/features/auth/state/AuthFlow';
 import {instanceTargetFromSnapshot} from '@app/features/platform/transport/InstanceHTTP';
 import {Button} from '@app/features/ui/button/Button';
 import * as FormUtils from '@app/lib/forms';
@@ -35,19 +36,24 @@ const INVALID_TOKEN_DESCRIPTOR = msg({
 	comment: 'Error shown when the pasted bot token does not have the expected shape.',
 });
 
-interface BotTokenContentProps {
+interface BotTokenFormProps {
 	readonly runtimeSnapshot: RuntimeConfigSnapshot;
+	readonly onLoginComplete?: (payload: LoginSuccessPayload) => Promise<void> | void;
+	readonly redirectPath?: string | null;
 }
 
-const BotTokenContent = observer(function BotTokenContent({runtimeSnapshot}: BotTokenContentProps) {
+const BotTokenContent = observer(function BotTokenContent({
+	runtimeSnapshot,
+	onLoginComplete,
+	redirectPath = Routes.ME,
+}: BotTokenFormProps) {
 	const {i18n} = useLingui();
 	const runtimeTarget = useAuthRuntimeTarget();
 	const [token, setToken] = useState('');
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 	const handleEasterEgg = () => {
-		if (SIGN_IN_EASTER_EGG_URL === '') return;
-		window.open(SIGN_IN_EASTER_EGG_URL, '_blank', 'noopener,noreferrer');
+		RouterUtils.transitionTo('/login?mode=account');
 	};
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -64,8 +70,12 @@ const BotTokenContent = observer(function BotTokenContent({runtimeSnapshot}: Bot
 				value,
 				instanceTargetFromSnapshot(runtimeSnapshot),
 			);
-			await AuthenticationCommands.completeLogin({...payload, runtimeSnapshot}, {redirectPath: Routes.ME});
-			runtimeTarget.reset();
+			if (onLoginComplete != null) {
+				await onLoginComplete(payload);
+			} else {
+				await AuthenticationCommands.completeLogin({...payload, runtimeSnapshot}, {redirectPath});
+				runtimeTarget.reset();
+			}
 		} catch (failure) {
 			if (!AuthenticationCommands.showAccountRestriction(failure)) {
 				setError(FormUtils.extractErrorMessage(i18n, failure));
@@ -116,6 +126,10 @@ const BotTokenContent = observer(function BotTokenContent({runtimeSnapshot}: Bot
 			</form>
 		</AuthStep>
 	);
+});
+
+export const BotTokenForm = observer(function BotTokenForm({runtimeSnapshot, onLoginComplete}: BotTokenFormProps) {
+	return <BotTokenContent runtimeSnapshot={runtimeSnapshot} onLoginComplete={onLoginComplete} />;
 });
 
 export const BotTokenPage = observer(function BotTokenPage() {

@@ -331,7 +331,7 @@ export const AccountSwitcherAuthFlow = observer(function AccountSwitcherAuthFlow
 						onBackActionChange={handleLoginBackActionChange}
 						onStepTitleChange={stepTitleChange}
 						onForgotPassword={showForgotPasswordStep}
-						onLoginComplete={onLoginComplete}
+						onLoginComplete={handleBrowserLoginComplete}
 						onRegister={showRegisterStep}
 						data-flx="auth.accounts.account-switcher-modal.account-switcher-auth-flow.login-step"
 					/>
