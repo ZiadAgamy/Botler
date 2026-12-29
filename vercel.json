@@ -1,0 +1,22 @@
+{
+	"framework": null,
+	"installCommand": "pnpm install --frozen-lockfile",
+	"buildCommand": "bash botler/vercel/build.sh",
+	"outputDirectory": "fluxer_app/dist",
+	"rewrites": [
+		{"source": "/media/:path*", "destination": "/api/media/:path*"},
+		{"source": "/.well-known/fluxer", "destination": "/api/.well-known/fluxer"},
+		{"source": "/fx/:path*", "destination": "/api/fx/:path*"},
+		{"source": "/login", "destination": "/auth-index.html"},
+		{"source": "/register", "destination": "/auth-index.html"},
+		{"source": "/forgot", "destination": "/auth-index.html"},
+		{"source": "/reset", "destination": "/auth-index.html"},
+		{"source": "/verify", "destination": "/auth-index.html"},
+		{"source": "/authorize-ip", "destination": "/auth-index.html"},
+		{"source": "/wasntme", "destination": "/auth-index.html"},
+		{"source": "/channels/:path*", "destination": "/index.html"},
+		{"source": "/app", "destination": "/index.html"},
+		{"source": "/users/:path*", "destination": "/index.html"},
+		{"source": "/:path*", "destination": "/index.html"}
+	]
+}
