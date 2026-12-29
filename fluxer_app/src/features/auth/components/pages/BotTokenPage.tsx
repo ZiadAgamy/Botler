@@ -18,6 +18,7 @@ import {instanceTargetFromSnapshot} from '@app/features/platform/transport/Insta
 import {Button} from '@app/features/ui/button/Button';
 import * as FormUtils from '@app/lib/forms';
 import {msg} from '@lingui/core/macro';
+import type {I18n} from '@lingui/core';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
 import {type FormEvent, useState} from 'react';
@@ -33,9 +34,23 @@ const TOKEN_PLACEHOLDER_DESCRIPTOR = msg({
 });
 
 const RATE_LIMITED_DESCRIPTOR = msg({
-	message: 'Fluxer is limiting sign-ins from this client right now. Wait a minute, then try again.',
+	message: 'Fluxer is limiting sign-ins from this client right now. Try again in about a minute.',
 	comment: 'Error shown when Fluxer rate limits the request that checks a bot token.',
 });
+
+const RATE_LIMITED_FOR_DESCRIPTOR = msg({
+	message: 'Fluxer is limiting sign-ins from this client right now. Try again in about {minutes} minutes.',
+	comment: 'Error shown when Fluxer rate limits a bot token check and says how long to wait. minutes is a whole number.',
+});
+
+function rateLimitMessage(i18n: I18n, failure: HttpError): string {
+	const retryAfter = Number(failure.responseHeaders?.['retry-after']);
+	if (!Number.isFinite(retryAfter) || retryAfter <= 0) {
+		return i18n._(RATE_LIMITED_DESCRIPTOR);
+	}
+	const minutes = Math.max(1, Math.ceil(retryAfter / 60));
+	return i18n._(RATE_LIMITED_FOR_DESCRIPTOR, {minutes});
+}
 
 const TOKEN_REFUSED_DESCRIPTOR = msg({
 	message: 'Fluxer refused that token. Check that it is the current token for the application, and that the application still exists.',
@@ -91,7 +106,7 @@ const BotTokenContent = observer(function BotTokenContent({
 		} catch (failure) {
 			if (!AuthenticationCommands.showAccountRestriction(failure)) {
 				if (failure instanceof HttpError && failure.status === 429) {
-					setError(i18n._(RATE_LIMITED_DESCRIPTOR));
+					setError(rateLimitMessage(i18n, failure));
 				} else if (failure instanceof HttpError && (failure.status === 401 || failure.status === 403)) {
 					setError(i18n._(TOKEN_REFUSED_DESCRIPTOR));
 				} else {
