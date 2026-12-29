@@ -149,10 +149,14 @@
 }
 
 .previewEmpty {
+	align-items: center;
 	border: 1px dashed var(--background-modifier-accent);
 	border-radius: var(--radius-md);
 	color: var(--text-tertiary);
+	display: flex;
 	font-size: 0.875rem;
+	justify-content: center;
+	min-height: 7rem;
 	padding: 1.5rem 1rem;
 	text-align: center;
 }
