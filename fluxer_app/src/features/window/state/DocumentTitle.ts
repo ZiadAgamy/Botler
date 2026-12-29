@@ -17,7 +17,7 @@ const buildDocumentTitle = (parts: ReadonlyArray<string>): string => {
 	if (!parts.length) {
 		return titleProductName;
 	}
-	return [titleProductName, ...parts].join(' | ');
+	return [...parts, titleProductName].join(' | ');
 };
 const applyBadgePrefix = (baseTitle: string, badge: BadgeState): string => {
 	if (badge.mentionCount > 0) {

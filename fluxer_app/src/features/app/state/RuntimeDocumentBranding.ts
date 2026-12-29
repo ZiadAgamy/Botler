@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {DEFAULT_APP_SHELL_BRANDING} from '@app/features/app/state/AppShellBranding';
 import {getServedDocumentBranding} from '@app/features/app/state/ServedDocumentBranding';
+import {PRODUCT_NAME} from '@app/features/app/config/ProductConstants';
 import {setDocumentTitleProductName} from '@app/features/window/state/DocumentTitle';
 import type {InstanceAppPublic} from '@fluxer/instance_bootstrap/src/Types';
 
@@ -127,17 +127,15 @@ export function syncThemeColorMeta(): void {
 	if (meta !== null) meta.content = getComputedStyle(document.documentElement).backgroundColor;
 }
 
-export function getDocumentFavicons(appPublic: InstanceAppPublic | null): DocumentFavicons {
-	if (appPublic === null) return {light: DEFAULT_APP_SHELL_BRANDING.faviconUrl, dark: null};
-	return {
-		light: appPublic.branding.favicon_url ?? appPublic.branding.icon_url,
-		dark: appPublic.branding.favicon_dark_url,
-	};
+const BOTLER_FAVICON_URL = '/icons/favicon-32x32.png';
+
+export function getDocumentFavicons(_appPublic: InstanceAppPublic | null): DocumentFavicons {
+	return {light: BOTLER_FAVICON_URL, dark: null};
 }
 
 export function applyRuntimeDocumentBranding(appPublic: InstanceAppPublic): void {
 	if (typeof document === 'undefined') return;
-	const productName = appPublic.branding.product_name;
+	const productName = PRODUCT_NAME;
 	setDocumentTitleProductName(productName);
 	setMeta('application-name', productName);
 	setMeta('apple-mobile-web-app-title', productName);
