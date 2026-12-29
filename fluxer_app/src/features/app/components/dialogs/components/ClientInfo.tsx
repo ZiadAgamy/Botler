@@ -101,6 +101,7 @@ export const ClientInfo = observer(() => {
 						{browserName} {browserVersion}
 					</span>
 					<span data-flx="app.client-info.span--5">{osDescription}</span>
+					<span data-flx="app.client-info.span--6">{'Botler is not affiliated with Fluxer Platform AB.'}</span>
 				</button>
 			</FocusRing>
 		</Tooltip>

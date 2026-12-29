@@ -138,6 +138,9 @@ export const AuthFooter = observer(function AuthFooter({
 				<div className={styles.language} data-flx="auth.flow.auth-footer.language">
 					<AuthLanguagePicker data-flx="auth.flow.auth-footer.auth-language-picker" />
 				</div>
+				<span className={styles.server} dir="auto" data-flx="auth.flow.auth-footer.disclaimer">
+					{'Botler is not affiliated with Fluxer Platform AB.'}
+				</span>
 				{instance === null || instance.official ? null : (
 					<span className={styles.server} dir="auto" data-flx="auth.flow.auth-footer.server">
 						{i18n._(SERVER_DESCRIPTOR, {instanceHost: instance.host})}
