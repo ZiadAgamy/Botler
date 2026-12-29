@@ -60,14 +60,15 @@ jobs:
       - name: Publish the generated wasm packages
         run: |
           set -euo pipefail
-          mkdir -p botler/prebuilt/pkgs
-          for name in libfluxcore libfluxvoice libfluxplayout libfluxwebp markdown_parser; do
-            if [ -d "fluxer_app/pkgs/$name" ]; then
-              rm -rf "botler/prebuilt/pkgs/$name"
-              cp -R "fluxer_app/pkgs/$name" "botler/prebuilt/pkgs/$name"
+          rm -rf botler/prebuilt
+          mkdir -p botler/prebuilt
+          for dir in fluxer_app/pkgs/libfluxcore fluxer_app/pkgs/libfluxwebp fluxer_voice/client/generated/libfluxvoice fluxer_voice/client/generated/libfluxplayout fluxer_app/pkgs/markdown_parser; do
+            if [ -d "$dir" ]; then
+              mkdir -p "botler/prebuilt/$(dirname "$dir")"
+              cp -R "$dir" "botler/prebuilt/$dir"
             fi
           done
-          git add -f botler/prebuilt/pkgs
+          git add -f botler/prebuilt
           if git diff --cached --quiet; then
             echo "the prebuilt wasm packages are already current"
             exit 0
