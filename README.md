@@ -52,9 +52,15 @@ A deployment is three things:
 
 - the built client at the root of `vercel-dist`
 - `api/proxy.js`, one small function that answers `/.well-known/fluxer` with this origin's endpoints
-  so the client learns where its API is
-- `vercel.json`, which sends `/api`, `/media` and `/fx` on to Fluxer, maps the auth routes onto the
-  auth shell, and sends every other path to the client
+  so the client learns where its API is, and forwards `/api`, `/media` and `/fx` to Fluxer with this
+  origin standing in for Fluxer's own web origin
+- `vercel.json`, which routes `/api`, `/media` and `/fx` to that function, maps the auth routes onto
+  the auth shell, and sends every other path to the client
+
+The API goes through the function rather than a plain rewrite because Fluxer rejects every request
+that is not a `GET` unless its `Origin` is one of Fluxer's own web origins. The function rewrites
+`Origin` and `Referer` to `https://web.fluxer.app` before forwarding, so writes from this origin are
+accepted.
 
 The gateway is not proxied. The client opens `wss://gateway.fluxer.com` directly.
 
