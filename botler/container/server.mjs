@@ -110,6 +110,23 @@ async function serveDiscovery(req, res) {
 	res.end(JSON.stringify(document));
 }
 
+const AUTH_ENTRY_ROOTS = ['/login', '/register', '/forgot', '/reset', '/verify', '/authorize-ip', '/wasntme'];
+const AUTH_ENTRY_CODE_ROOTS = ['/invite/', '/gift/', '/theme/'];
+
+function isAuthEntryPath(pathname) {
+	const path = pathname.replace(/\/+$/, '') || '/';
+	for (const root of AUTH_ENTRY_ROOTS) {
+		if (path === root || path.startsWith(root + '/')) return true;
+	}
+	for (const root of AUTH_ENTRY_CODE_ROOTS) {
+		if (!path.startsWith(root)) continue;
+		const rest = path.slice(root.length);
+		const [code, tail] = rest.includes('/') ? [rest.slice(0, rest.indexOf('/')), rest.slice(rest.indexOf('/') + 1)] : [rest, ''];
+		if (code !== '' && (tail === '' || tail === 'login')) return true;
+	}
+	return false;
+}
+
 function serveStatic(req, res, pathname) {
 	let filePath = path.join(DIST, decodeURIComponent(pathname));
 	if (!filePath.startsWith(DIST)) {
@@ -123,7 +140,7 @@ function serveStatic(req, res, pathname) {
 			res.end('not found');
 			return;
 		}
-		filePath = path.join(DIST, 'index.html');
+		filePath = path.join(DIST, isAuthEntryPath(pathname) ? 'auth-index.html' : 'index.html');
 	}
 	const ext = path.extname(filePath).toLowerCase();
 	const type = CONTENT_TYPES.get(ext) || 'application/octet-stream';
