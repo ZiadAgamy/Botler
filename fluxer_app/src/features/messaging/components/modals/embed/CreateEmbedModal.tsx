@@ -176,7 +176,7 @@ export const CreateEmbedModal = observer(({onSubmit}: CreateEmbedModalProps) => 
 	const previewColor = parseEmbedColor(color);
 	const previewAccent = previewColor === undefined ? DEFAULT_EMBED_COLOR : `#${previewColor.toString(16).padStart(6, '0')}`;
 	return (
-		<Modal.Root data-flx="messaging.create-embed-modal.modal-root">
+		<Modal.Root size="large" data-flx="messaging.create-embed-modal.modal-root">
 			<Modal.Header
 				title={i18n._(CREATE_EMBED_TITLE_DESCRIPTOR)}
 				data-flx="messaging.create-embed-modal.modal-header"
