@@ -78,6 +78,7 @@ import * as MessageCommands from '@app/features/messaging/commands/MessageComman
 import {showAttachmentPermissionDeniedModal} from '@app/features/messaging/components/alerts/AttachmentPermissionDeniedModal';
 import {FileSizeTooLargeModal} from '@app/features/messaging/components/alerts/FileSizeTooLargeModal';
 import {TooManyAttachmentsModal} from '@app/features/messaging/components/alerts/TooManyAttachmentsModal';
+import {CreateEmbedModal} from '@app/features/messaging/components/modals/embed/CreateEmbedModal';
 import {CreatePollModal} from '@app/features/messaging/components/modals/poll/CreatePollModal';
 import {useTextareaAttachments} from '@app/features/messaging/hooks/useCloudUpload';
 import {useMarkdownKeybinds} from '@app/features/messaging/hooks/useMarkdownKeybinds';
@@ -408,7 +409,7 @@ export const LexicalChannelTextareaContent = observer(
 			},
 			[channel.id],
 		);
-		const {sendMessage, sendOptimisticMessage, sendPoll} = useMessageSubmission({
+		const {sendMessage, sendOptimisticMessage, sendPoll, sendEmbed} = useMessageSubmission({
 			accountKey,
 			channel,
 			referencedMessage,
@@ -459,6 +460,18 @@ export const LexicalChannelTextareaContent = observer(
 				)),
 			);
 		}, [channel.id, sendPoll, textareaInputDisabled]);
+		const handleCreateEmbed = useCallback(() => {
+			ContextMenuCommands.close();
+			if (textareaInputDisabled) return;
+			ModalCommands.push(
+				modal(() => (
+					<CreateEmbedModal
+						onSubmit={sendEmbed}
+						data-flx="channel.lexical-channel-textarea-content.handle-create-embed.create-embed-modal"
+					/>
+				)),
+			);
+		}, [sendEmbed, textareaInputDisabled]);
 		const sendMentionConfirmationEvent = useCallback((event: MentionConfirmationEvent) => {
 			setMentionConfirmationSnapshot((snapshot) => transitionMentionConfirmationSnapshot(snapshot, event));
 		}, []);
@@ -1190,6 +1203,7 @@ export const LexicalChannelTextareaContent = observer(
 							textareaValue={value}
 							onUploadAsFile={handleUploadMessageAsFile}
 							onCreatePoll={canCreatePolls ? handleCreatePoll : undefined}
+							onCreateEmbed={onSubmitOverride == null ? handleCreateEmbed : undefined}
 							onSendVoiceMessage={
 								mobileLayout.enabled || draftChannelId != null
 									? undefined
