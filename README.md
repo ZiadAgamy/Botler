@@ -16,11 +16,14 @@ not bundled. The code is AGPL-3.0-or-later, as upstream.
 
 | Milestone | What it means | State |
 | --- | --- | --- |
-| M0 | fork, build, run, log in with a normal Fluxer account | in progress |
+| M0 | fork, build, run, log in with a normal Fluxer account | done |
 | M1 | the proxy on Botler's own origin | code written, not deployed |
-| M2 | sign in with a bot token | not started |
-| M3 - M5 | reading, sending, cleaning the account screens | not started |
-| M6 - M7 | upstream sync, publishing | not started |
+| M2 | sign in with a bot token | done |
+| M3 | reading servers, channels and messages | not started |
+| M4 | sending messages | not started |
+| M5 | removing the account screens | not started |
+| M6 | upstream sync on a bot-mode branch | done |
+| M7 | publishing and versioning 0.1.0 | not started |
 
 Voice is out of scope for the first version: Fluxer refuses voice sessions for bots, so the
 voice button stays where it is and does nothing.

@@ -6,10 +6,12 @@ import * as AuthenticationCommands from '@app/features/auth/commands/Authenticat
 import AuthFormField from '@app/features/auth/flow/AuthFormField';
 import {AuthRuntimeTargetGate} from '@app/features/auth/flow/AuthRuntimeTargetGate';
 import {AuthActions, AuthStep} from '@app/features/auth/flow/AuthStep';
+import {QuietButton} from '@app/features/auth/flow/QuietButton';
 import {useAuthPresentation} from '@app/features/auth/flow/useAuthPresentation';
 import {AuthCardVariant} from '@app/features/auth/state/AuthLayoutContext';
 import {useAuthRuntimeTarget} from '@app/features/auth/state/AuthRuntimeTarget';
 import {isBotToken, normalizeBotToken} from '@app/features/auth/utils/BotCredential';
+import {SIGN_IN_EASTER_EGG_URL} from '@app/features/auth/utils/SignInEasterEgg';
 import {instanceTargetFromSnapshot} from '@app/features/platform/transport/InstanceHTTP';
 import {Button} from '@app/features/ui/button/Button';
 import * as FormUtils from '@app/lib/forms';
@@ -43,6 +45,10 @@ const BotTokenContent = observer(function BotTokenContent({runtimeSnapshot}: Bot
 	const [token, setToken] = useState('');
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+	const handleEasterEgg = () => {
+		if (SIGN_IN_EASTER_EGG_URL === '') return;
+		window.open(SIGN_IN_EASTER_EGG_URL, '_blank', 'noopener,noreferrer');
+	};
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (busy) return;
@@ -99,6 +105,11 @@ const BotTokenContent = observer(function BotTokenContent({runtimeSnapshot}: Bot
 						<Button type="submit" submitting={busy} fitContainer data-flx="auth.bot-token-page.submit">
 							<Trans>Sign in</Trans>
 						</Button>
+					}
+					secondary={
+						<QuietButton onClick={handleEasterEgg} data-flx="auth.bot-token-page.other-ways">
+							<Trans>Other ways to sign in</Trans>
+						</QuietButton>
 					}
 					data-flx="auth.bot-token-page.actions"
 				/>
