@@ -36,6 +36,10 @@ const URL_FIELD_DESCRIPTOR = msg({
 	message: 'Title link',
 	comment: 'Label for the URL the embed title links to.',
 });
+const PRESET_COLORS_DESCRIPTOR = msg({
+	message: 'Preset colours',
+	comment: 'Accessible group label for the row of ready-made embed colours.',
+});
 const COLOR_FIELD_DESCRIPTOR = msg({
 	message: 'Colour',
 	comment: 'Label for the embed sidebar colour field.',
@@ -216,17 +220,25 @@ export const CreateEmbedModal = observer(({onSubmit}: CreateEmbedModalProps) => 
 									data-flx="messaging.create-embed-modal.input.url"
 								/>
 							</label>
-							<label className={styles.field} data-flx="messaging.create-embed-modal.field.color">
-								<span className={styles.label}>{i18n._(COLOR_FIELD_DESCRIPTOR)}</span>
+							<div className={styles.field} data-flx="messaging.create-embed-modal.field.color">
+								<label className={styles.label} htmlFor="botler-embed-color">
+									{i18n._(COLOR_FIELD_DESCRIPTOR)}
+								</label>
 								<div className={styles.colorRow}>
 									<input
+										id="botler-embed-color"
 										className={styles.colorInput}
 										value={color}
 										maxLength={7}
 										onChange={(event) => setColor(normalizeColorInput(event.target.value))}
 										data-flx="messaging.create-embed-modal.input.color"
 									/>
-									<div className={styles.swatches}>
+									<div
+										className={styles.swatches}
+										role="group"
+										aria-label={i18n._(PRESET_COLORS_DESCRIPTOR)}
+										data-flx="messaging.create-embed-modal.swatches"
+									>
 										{PRESET_COLORS.map((preset) => (
 											<button
 												key={preset}
@@ -240,7 +252,7 @@ export const CreateEmbedModal = observer(({onSubmit}: CreateEmbedModalProps) => 
 										))}
 									</div>
 								</div>
-							</label>
+							</div>
 						</div>
 						<div className={styles.row} data-flx="messaging.create-embed-modal.row.author">
 							<label className={styles.field} data-flx="messaging.create-embed-modal.field.author-name">
