@@ -9,7 +9,7 @@ on:
       - 'botler/**'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: botler-build
@@ -68,3 +68,10 @@ jobs:
           name: botler-dist
           path: botler-dist.tar.gz
           retention-days: 14
+
+      - name: Publish the built client as a release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view dist-latest >/dev/null 2>&1 || gh release create dist-latest --title "Botler build" --notes "The latest built client, published by the build workflow." --prerelease
+          gh release upload dist-latest botler-dist.tar.gz --clobber
