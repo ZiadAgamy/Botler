@@ -3,6 +3,7 @@
 import type {RuntimeConfigSnapshot} from '@app/features/app/state/RuntimeConfig';
 import type {AccountPresenceIntent, UserData} from '@app/features/auth/state/AccountStorageContract';
 import {getAccountKey} from '@app/features/auth/state/AccountStorageKey';
+import {isBotCredential} from '@app/features/auth/utils/BotCredential';
 import {
 	type AccountScopedWorkSuspension,
 	AccountScopedWorkTransitionReason,
@@ -382,7 +383,9 @@ export class AuthSessionLifecycle {
 			}
 			const reason = AccountScopedWorkTransitionReason.LOGOUT;
 			return await this.transitionGate.runAccountScoped(reason, async (transition) => {
-				await this.removeCurrentSession(this.state.getCurrentAccountKey(), reason, notifyServer, transition);
+				await this.removeCurrentSession(this.state.getCurrentAccountKey(), reason, notifyServer, transition, {
+					keepBotCredential: true,
+				});
 			});
 		});
 	}
@@ -410,6 +413,7 @@ export class AuthSessionLifecycle {
 		reason: AccountScopedWorkTransitionReason,
 		notifyServer: boolean,
 		transition: AuthSessionTransitionContext,
+		options: {keepBotCredential?: boolean} = {},
 	): Promise<void> {
 		const logoutNotification =
 			notifyServer && accountKey !== null
@@ -458,11 +462,18 @@ export class AuthSessionLifecycle {
 		]);
 		const accountCleanupErrors: Array<unknown> = [];
 		if (accountKey !== null) {
-			try {
-				await this.accountPersistence.delete(accountKey);
-				accountRemoved = true;
-			} catch (error) {
-				accountCleanupErrors.push(error);
+			const retiredAccount = this.accountCatalog.resolve(this.state.getAccounts(), accountKey)?.account ?? null;
+			const keepBotCredential =
+				options.keepBotCredential === true && retiredAccount !== null && isBotCredential(retiredAccount.token);
+			if (keepBotCredential) {
+				logger.debug(`Keeping the stored bot token for ${accountKey} so it stays in the account switcher`);
+			} else {
+				try {
+					await this.accountPersistence.delete(accountKey);
+					accountRemoved = true;
+				} catch (error) {
+					accountCleanupErrors.push(error);
+				}
 			}
 		}
 		try {
