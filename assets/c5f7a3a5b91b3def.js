@@ -1,0 +1,1 @@
+"use strict";(globalThis.rspackChunkfluxer_app||=[]).push([[7995],{52566(s,p,r){r.r(p)}}]);

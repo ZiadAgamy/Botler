@@ -1,0 +1,2 @@
+"use strict";(globalThis.rspackChunkfluxer_app||=[]).push([[708],{674943(i,n,o){o.r(n);var e=o(500790),t=o(435209),r=o(393787);let a={matchEmojiSurrogates:e.A.matchEmojiSurrogates,findEmojiByName:e.A.findEmojiByShortcodeName,findEmojiWithSkinTone:e.A.findEmojiWithSkinTone};o.d(n,{},{initializeEmojiParser:function(){(0,t.a)({emojiProvider:a,skinToneSurrogates:r.n})}})},435209(i,n,o){let e=null;o.d(n,{},{a:function(i){e=i},e:function(){return e}})}}]);
+//# sourceMappingURL=0ec8ee3b72edd602.js.map

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a181e">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+<link rel="shortcut icon" href="/icons/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<style>
+	:root {
+		color-scheme: dark;
+		--bg: #1a181e;
+		--card: #232028;
+		--line: rgba(255, 255, 255, 0.08);
+		--text: #f2f3f5;
+		--muted: #b6b8c0;
+		--accent: #8f88ff;
+	}
+	* { box-sizing: border-box; }
+	html, body { margin: 0; padding: 0; }
+	body {
+		background: var(--bg);
+		color: var(--text);
+		font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+	.page { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+	header.brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+	header.brand img { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; display: block; }
+	header.brand a { color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
+	header.brand a:hover { color: var(--accent); }
+	h1 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+	.lede { color: var(--muted); margin: 0 0 2rem; }
+	h2 { font-size: 1.0625rem; margin: 2rem 0 0.5rem; letter-spacing: -0.01em; }
+	p, li { color: var(--text); }
+	p { margin: 0 0 0.875rem; }
+	ul { margin: 0 0 0.875rem; padding-left: 1.25rem; }
+	li { margin: 0 0 0.375rem; }
+	code {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 0.375rem;
+		padding: 0.1rem 0.375rem;
+		font-size: 0.875em;
+		word-break: break-word;
+	}
+	a { color: var(--accent); }
+	.card {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 0.875rem;
+		padding: 1rem 1.125rem;
+		margin: 0 0 1.25rem;
+	}
+	.card p:last-child { margin-bottom: 0; }
+	footer.legal {
+		margin-top: 3rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	footer.legal nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 0.75rem; }
+	footer.legal a { color: var(--muted); }
+	footer.legal a:hover { color: var(--text); }
+	@media (max-width: 30rem) {
+		.page { padding: 1.5rem 1rem 3rem; }
+		h1 { font-size: 1.5rem; }
+		header.brand { margin-bottom: 1.5rem; }
+	}
+</style>
+<title>Privacy · Botler</title>
+<meta name="description" content="What Botler keeps, where it goes, and how to remove it.">
+</head>
+<body>
+<div class="page">
+	<header class="brand">
+		<img src="/icons/icon-192.png" alt="">
+		<a href="/">Botler</a>
+	</header>
+	<h1>Privacy</h1>
+	<p class="lede">What Botler keeps, where it goes, and how to get rid of it.</p>
+
+	<h2>What the client stores</h2>
+	<p>Botler signs in with a bot token that you paste yourself. That token is the only thing it saves, and it is saved in this browser's local storage for this site. There is no Botler account, no profile, and no copy of your messages on any server of ours.</p>
+	<p>The client also keeps what any web app keeps in a browser while you use it: cached pages and files, your display settings, and drafts you have not sent. Those stay on your device.</p>
+
+	<h2>Where the token goes</h2>
+	<p>Every request the client makes goes to Fluxer's own API, using your token, exactly as the Fluxer app would. On the way out it passes through this site's proxy on <code>botler.fluxer.my</code>, which forwards the request and does not store the token or the response.</p>
+	<p>The token is not sent to the person who runs Botler, and there is no analytics service, no tracking pixel, no advertising code and no fingerprinting in the client. The client itself does not record IP addresses.</p>
+	<div class="card">
+		<p>One thing worth saying plainly: the site is hosted by Vercel, and a host keeps ordinary web server logs for the requests it serves. That is the host's logging, not something the client does or reads.</p>
+	</div>
+
+	<h2>Your messages and your servers</h2>
+	<p>Messages, servers, channels and members are Fluxer's data, held by Fluxer under Fluxer's own privacy policy and visible to whoever can see the bot's account. Botler only shows them to you and sends what you type.</p>
+
+	<h2>Removing it</h2>
+	<ul>
+		<li>Sign out in the client. The stored token is deleted from this browser.</li>
+		<li>Or clear site data for <code>botler.fluxer.my</code> in your browser's settings. That removes the token along with the cache.</li>
+		<li>If a token may have been seen by someone else, reset it in Fluxer. The old token stops working everywhere at once.</li>
+	</ul>
+
+	<footer class="legal">
+		<nav>
+			<a href="/help">Help</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/terms">Terms</a>
+			<a href="https://github.com/ZiadAgamy/Botler">Source</a>
+		</nav>
+		<p>Botler is not affiliated with Fluxer Platform AB.</p>
+	</footer>
+</div>
+</body>
+</html>

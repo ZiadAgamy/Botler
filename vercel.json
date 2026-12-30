@@ -1,0 +1,71 @@
+{
+ "framework": null,
+ "buildCommand": "",
+ "installCommand": "",
+ "rewrites": [
+  {
+   "source": "/.well-known/fluxer",
+   "destination": "/api/proxy"
+  },
+  {
+   "source": "/api/media/:path*",
+   "destination": "/api/proxy?p=/api/media/:path*"
+  },
+  {
+   "source": "/media/:path*",
+   "destination": "/api/proxy?p=/media/:path*"
+  },
+  {
+   "source": "/api/:path*",
+   "destination": "/api/proxy?p=/api/:path*"
+  },
+  {
+   "source": "/fx/:path*",
+   "destination": "/api/proxy?p=/fx/:path*"
+  },
+  {
+   "source": "/login",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/register",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/forgot",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/reset",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/verify",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/authorize-ip",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/wasntme",
+   "destination": "/auth-index.html"
+  },
+  {
+   "source": "/privacy",
+   "destination": "/privacy.html"
+  },
+  {
+   "source": "/terms",
+   "destination": "/terms.html"
+  },
+  {
+   "source": "/help",
+   "destination": "/help.html"
+  },
+  {
+   "source": "/:path*",
+   "destination": "/index.html"
+  }
+ ]
+}

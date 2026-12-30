@@ -1,0 +1,2 @@
+"use strict";(globalThis.rspackChunkfluxer_app||=[]).push([[5387],{303014(r,e,t){t.d(e,{},{$:function(r){let e=r.replace(/\uFE0F/g,"");return Array.from(r.includes("‍")&&"👁‍🗨"!==e?r:e).map(r=>r.codePointAt(0)?.toString(16).replace(/^0+/,"")||"").join("-")}})}}]);
+//# sourceMappingURL=dc92ca0d7ff5131c.js.map

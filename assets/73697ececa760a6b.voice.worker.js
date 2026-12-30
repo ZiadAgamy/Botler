@@ -1,0 +1,2 @@
+(()=>{"use strict";let e=Object.freeze({ARM:"arm",DISARM:"disarm"}),t=globalThis,l=new Map,a=new Map;function d(e){t.postMessage({id:e})}function i(e){let d=l.get(e);null!=d&&(l.delete(e),t.clearTimeout(d));let i=a.get(e);null!=i&&(a.delete(e),t.clearInterval(i))}t.addEventListener("message",s=>{let n=s.data;n.kind===e.DISARM?i(n.id):(i(n.id),n.repeat)?a.set(n.id,t.setInterval(()=>d(n.id),n.delayMs)):l.set(n.id,t.setTimeout(()=>{l.delete(n.id),d(n.id)},n.delayMs))})})();
+//# sourceMappingURL=73697ececa760a6b.voice.worker.js.map

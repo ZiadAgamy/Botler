@@ -1,0 +1,2 @@
+"use strict";(globalThis.rspackChunkfluxer_app||=[]).push([[4594],{301724(e,t,a){a.d(t,{deleteDAVEIdentityAccountData:()=>s});var n=a(109489);async function s(e,t){let a=new n.C({persistence:n.O.DEVICE,database:t});await a.deleteOwnerData(e)}}}]);
+//# sourceMappingURL=509bcda1d1682d12.js.map

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a181e">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
+<link rel="shortcut icon" href="/icons/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<style>
+	:root {
+		color-scheme: dark;
+		--bg: #1a181e;
+		--card: #232028;
+		--line: rgba(255, 255, 255, 0.08);
+		--text: #f2f3f5;
+		--muted: #b6b8c0;
+		--accent: #8f88ff;
+	}
+	* { box-sizing: border-box; }
+	html, body { margin: 0; padding: 0; }
+	body {
+		background: var(--bg);
+		color: var(--text);
+		font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+		-webkit-font-smoothing: antialiased;
+	}
+	.page { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+	header.brand { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+	header.brand img { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; display: block; }
+	header.brand a { color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
+	header.brand a:hover { color: var(--accent); }
+	h1 { font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+	.lede { color: var(--muted); margin: 0 0 2rem; }
+	h2 { font-size: 1.0625rem; margin: 2rem 0 0.5rem; letter-spacing: -0.01em; }
+	p, li { color: var(--text); }
+	p { margin: 0 0 0.875rem; }
+	ul { margin: 0 0 0.875rem; padding-left: 1.25rem; }
+	li { margin: 0 0 0.375rem; }
+	code {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 0.375rem;
+		padding: 0.1rem 0.375rem;
+		font-size: 0.875em;
+		word-break: break-word;
+	}
+	a { color: var(--accent); }
+	.card {
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 0.875rem;
+		padding: 1rem 1.125rem;
+		margin: 0 0 1.25rem;
+	}
+	.card p:last-child { margin-bottom: 0; }
+	footer.legal {
+		margin-top: 3rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+	footer.legal nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 0.75rem; }
+	footer.legal a { color: var(--muted); }
+	footer.legal a:hover { color: var(--text); }
+	@media (max-width: 30rem) {
+		.page { padding: 1.5rem 1rem 3rem; }
+		h1 { font-size: 1.5rem; }
+		header.brand { margin-bottom: 1.5rem; }
+	}
+</style>
+<title>Help · Botler</title>
+<meta name="description" content="How to get a bot token, sign in, and what the client can and cannot do.">
+</head>
+<body>
+<div class="page">
+	<header class="brand">
+		<img src="/icons/icon-192.png" alt="">
+		<a href="/">Botler</a>
+	</header>
+	<h1>Help</h1>
+	<p class="lede">Getting a bot token, signing in, and what this client can and cannot do.</p>
+
+	<h2>What you need</h2>
+	<p>A bot application on Fluxer, and its bot token. If you have not made the application yet, make it on <a href="https://fluxer.com">fluxer.com</a> first: Fluxer's own documentation covers creating an application and its bot.</p>
+
+	<h2>Getting the token</h2>
+	<p>Open your application in Fluxer's developer settings and open its Bot page. The token is shown there as the application id and the bot secret joined by a dot:</p>
+	<p><code>1234567890123456789.aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789-_abcd</code></p>
+	<p>Copy the whole thing, including the dot. Treat it like a password: it is the bot. If you ever lose it or think someone else has seen it, reset it on that same page.</p>
+
+	<h2>Signing in</h2>
+	<ul>
+		<li>Paste the token into the Bot token field and press Sign in.</li>
+		<li>The token is kept in this browser only, so the next visit signs you straight back in. Signing out deletes it.</li>
+		<li>Nothing else is asked for. There is no email, password or account step, because the client is the bot.</li>
+	</ul>
+
+	<h2>What it can do</h2>
+	<ul>
+		<li>Show every server and channel the bot is in, with the bot's own permissions.</li>
+		<li>Read message history, search, and follow new messages as they arrive.</li>
+		<li>Send, edit and delete messages as the bot, with reactions, replies, threads and files up to 25 MB.</li>
+		<li>Change channels, roles and members wherever the bot has permission to.</li>
+	</ul>
+
+	<h2>What it cannot do</h2>
+	<ul>
+		<li>Sign in as you. Everything sent from here comes from the bot, so your own account is never used and your own messages stay in the Fluxer app.</li>
+		<li>Join voice. Fluxer refuses voice sessions for bots, so the voice button is there and does nothing.</li>
+		<li>Do anything the bot has no permission for. If a channel is not in the list, the bot cannot see it.</li>
+	</ul>
+
+	<h2>When something goes wrong</h2>
+	<ul>
+		<li><strong>A message comes back red.</strong> The server refused it. Usually the bot lacks permission in that channel, or the token has been reset. Hover the message for the reason the client gives.</li>
+		<li><strong>Sign-in is refused.</strong> The token is wrong or was reset. Copy it again from the Bot page, whole, including the dot.</li>
+		<li><strong>The page looks out of date.</strong> Reload it. The client updates itself on the next load.</li>
+		<li><strong>Anything else.</strong> Open an issue at <a href="https://github.com/ZiadAgamy/Botler/issues">github.com/ZiadAgamy/Botler/issues</a>.</li>
+	</ul>
+
+	<footer class="legal">
+		<nav>
+			<a href="/help">Help</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/terms">Terms</a>
+			<a href="https://github.com/ZiadAgamy/Botler">Source</a>
+		</nav>
+		<p>Botler is not affiliated with Fluxer Platform AB.</p>
+	</footer>
+</div>
+</body>
+</html>
