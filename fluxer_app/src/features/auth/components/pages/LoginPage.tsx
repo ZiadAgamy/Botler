@@ -5,7 +5,6 @@ import {readHashParam} from '@app/features/app/hooks/useLinkParam';
 import {runtimeInstanceKey} from '@app/features/app/state/InstanceSnapshotStore';
 import {BotTokenPage} from '@app/features/auth/components/pages/BotTokenPage';
 import {SignInLinkPage} from '@app/features/auth/components/pages/SignInLinkPage';
-import {AuthFloatingBackButton} from '@app/features/auth/flow/AuthFloatingBackButton';
 import {AuthLoginLayout} from '@app/features/auth/flow/AuthLoginLayout';
 import {AuthRouterLink} from '@app/features/auth/flow/AuthRouterLink';
 import {AUTH_LOGIN_METHOD_QUERY_PARAM} from '@app/features/auth/flow/auth_login_core/AuthLoginStepTypes';
@@ -16,7 +15,6 @@ import {type AuthRuntimeTarget, useAuthRuntimeTarget} from '@app/features/auth/s
 import {safeRedirectTarget} from '@app/features/auth/utils/SafeRedirect';
 import {isDesktopTabsAddAccountView} from '@app/features/desktop_tabs/state/DesktopTabsMode';
 import {
-	GO_BACK_DESCRIPTOR,
 	REGISTER_DESCRIPTOR,
 	SIGN_IN_DESCRIPTOR,
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
@@ -154,11 +152,7 @@ const LoginPageContainer = observer(() => {
 	const {i18n} = useLingui();
 	const runtimeTarget = useAuthRuntimeTarget();
 	const loginState = Authentication.loginState;
-	const [backAction, setBackAction] = useState<(() => void) | null>(null);
 	const [signInLink, setSignInLink] = useState(() => readHashParam(window.location.hash, SIGN_IN_LINK_HASH_PARAM));
-	const handleBackActionChange = useCallback((action: (() => void) | null) => {
-		setBackAction(() => action);
-	}, []);
 	const handleSignInLinkBack = useCallback(() => setSignInLink(null), []);
 	useEffect(() => {
 		if (signInLink != null) RouterUtils.replaceWith(Routes.LOGIN);
@@ -175,13 +169,6 @@ const LoginPageContainer = observer(() => {
 	}
 	return (
 		<>
-			{backAction == null ? null : (
-				<AuthFloatingBackButton
-					ariaLabel={i18n._(GO_BACK_DESCRIPTOR)}
-					onBack={backAction}
-					data-flx="auth.login-page.login-page-container.auth-floating-back-button"
-				/>
-			)}
 			<SteppedCarousel
 				step={loginState}
 				steps={LOGIN_PAGE_STEP_ORDER}

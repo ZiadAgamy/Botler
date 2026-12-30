@@ -51,6 +51,7 @@ export interface MessageCreateRequest {
 	favorite_meme_id?: string;
 	sticker_ids?: Array<string>;
 	poll?: MessageCreatePoll;
+	embeds?: Array<RichEmbedRequest>;
 	tts?: true;
 }
 
